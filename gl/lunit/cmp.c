@@ -18,8 +18,8 @@ bool ByteEq(char actual, char expected) {
   return actual == expected;
 }
 
-void ByteEqMsg(char* msg, char actual, char expected) {
-  sprintf(msg, "Expected %c%c%c%c%c%c%c%c got %c%c%c%c%c%c%c%c instead.",
+void ByteEqMsg(char* msg, size_t capacity, char actual, char expected) {
+  snprintf(msg, capacity, "Expected %c%c%c%c%c%c%c%c got %c%c%c%c%c%c%c%c instead.",
 		  BYTE_TO_BINARY(expected),
 		  BYTE_TO_BINARY(actual));
 }
@@ -28,8 +28,8 @@ bool BoolEq(bool actual, bool expected) {
   return actual == expected;
 }
 
-void BoolEqMsg(char* msg, bool actual, bool expected) {
-  sprintf(msg, "Expected %s got %s instead.",
+void BoolEqMsg(char* msg, size_t capacity, bool actual, bool expected) {
+  snprintf(msg, capacity, "Expected %s got %s instead.",
 	  expected ? "true" : "false",
 	  actual ? "true" : "false");
 }
@@ -38,32 +38,66 @@ bool IntEq(int a, int b) {
   return a == b;
 }
 
-void IntEqMsg(char* msg, int actual, int expected) {
-  sprintf(msg, "Expected %d got %d instead.", expected, actual);
+void IntEqMsg(char* msg, size_t capacity, int actual, int expected) {
+  snprintf(msg, capacity, "Expected %d got %d instead.", expected, actual);
+}
+
+bool IntLE(int actual, int expected) {
+  return actual <= expected;
+}
+
+void IntLEMsg(char* msg, size_t capacity, int actual, int expected) {
+  snprintf(msg, capacity, "Expected a value no greater than %d, got %d instead.",
+          expected, actual);
+}
+
+bool LongEq(long a, long b) {
+  return a == b;
+}
+
+void LongEqMsg(char* msg, size_t capacity, long actual, long expected) {
+  snprintf(msg, capacity, "Expected %ld got %ld instead.", expected, actual);
+}
+
+bool PtrEq(const void* a, const void* b) {
+  return a == b;
+}
+
+void PtrEqMsg(char* msg, size_t capacity, const void* actual, const void* expected) {
+  snprintf(msg, capacity, "Expected pointer %p got %p instead.",
+          (void*)expected, (void*)actual);
+}
+
+bool PtrNEq(const void* a, const void* b) {
+  return a != b;
+}
+
+void PtrNEqMsg(char* msg, size_t capacity, const void* actual, const void* expected) {
+  snprintf(msg, capacity, "Did not expect pointer %p.", (void*)expected);
 }
 
 bool CharEq(char a, char b) {
   return a == b;
 }
 
-void CharEqMsg(char* msg, char actual, char expected) {
-  sprintf(msg, "Expected %c got %c instead.", expected, actual);
+void CharEqMsg(char* msg, size_t capacity, char actual, char expected) {
+  snprintf(msg, capacity, "Expected %c got %c instead.", expected, actual);
 }
 
 bool StrEq(char* a, char* b) {
   return strcmp(a, b) == 0;
 }
 
-void StrEqMsg(char* msg, char* actual, char* expected) {
-  sprintf(msg, "Expected %s got %s instead.", expected, actual);
+void StrEqMsg(char* msg, size_t capacity, char* actual, char* expected) {
+  snprintf(msg, capacity, "Expected %s got %s instead.", expected, actual);
 }
 
 bool StrNEq(char* a, char* b) {
   return strcmp(a, b) != 0;
 }
 
-void StrNEqMsg(char* msg, char* actual, char* expected) {
-  sprintf(msg, "Did not expect %s.", expected);
+void StrNEqMsg(char* msg, size_t capacity, char* actual, char* expected) {
+  snprintf(msg, capacity, "Did not expect %s.", expected);
 }
 
 bool StrStartsWith(char* str, char* sub_str) {
@@ -73,14 +107,14 @@ bool StrStartsWith(char* str, char* sub_str) {
   return strncmp(str, sub_str, strlen(sub_str)) == 0;
 }
 
-void StrStartsWithMsg(char* msg, char* str, char* sub_str) {
-  sprintf(msg, "%s does not start with %s.", str, sub_str);
+void StrStartsWithMsg(char* msg, size_t capacity, char* str, char* sub_str) {
+  snprintf(msg, capacity, "%s does not start with %s.", str, sub_str);
 }
 
 bool MemEq(void* a, void* b, size_t size) {
   return memcmp(a, b, size) == 0;
 }
 
-void MemEqMsg(char* msg, void* a, void* b, size_t size) {
-  sprintf(msg, "MEM NOT EQUAL");
+void MemEqMsg(char* msg, size_t capacity, void* a, void* b, size_t size) {
+  snprintf(msg, capacity, "MEM NOT EQUAL");
 }

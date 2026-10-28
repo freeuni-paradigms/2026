@@ -50,7 +50,8 @@ void TestSuiteAddTest(TestSuite* suite, Test* test);
 
 void RunTest(Test* test, const LUnitOpts* opts);
 
-void ProcessTestSuites(int n, TestSuite* suites[], const LUnitOpts* opts);
+// Returns an exit status suitable for main, including failure for an unknown test.
+int ProcessTestSuites(int n, TestSuite* suites[], const LUnitOpts* opts);
 
 typedef struct {
   int num_tests;
