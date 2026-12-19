@@ -1,0 +1,9 @@
+make vector_hashset_lib
+make run_tests
+./run_tests
++ Makefile
+- vector.h
+- vector.c
+- hashset.h
+- hashset.c
++ tests.cc

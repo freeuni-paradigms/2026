@@ -68,15 +68,6 @@ void TestSuiteList(TestSuite* suite) {
   }
 }
 
-void TestSuiteProcess(TestSuite* suite, const LUnitOpts* opts) {
-  for (int i = 0; i < suite->tests.size; ++i) {
-    Test* test = ListGet(&suite->tests, i);
-    if (opts->run_test == NULL || strcmp(opts->run_test, test->name) == 0) {
-      RunTest(test, opts);
-    }
-  }
-}
-
 void ProcessTestSuiteWeights(int n, TestSuite* suites[]) {
   double weight = 0;
   int num_no_weight = 0;
@@ -118,14 +109,14 @@ void TestSuitesReadResults(int n, TestSuite* suites[], FILE* inp) {
   }
 }
 
-void ProcessTestSuites(int n, TestSuite* suites[], const LUnitOpts* opts) {
+int ProcessTestSuites(int n, TestSuite* suites[], const LUnitOpts* opts) {
   ProcessTestSuiteWeights(n, suites);
   // TODO(giolekva): better structure this
   if (opts->mode == LIST) {
     for (int i = 0; i < n; ++i) {
       TestSuiteList(suites[i]);
     }
-    return;
+    return EXIT_SUCCESS;
   }
   if (opts->mode == SCORE) {
     FILE* inp = fopen(opts->results_file, "r");
@@ -134,15 +125,26 @@ void ProcessTestSuites(int n, TestSuite* suites[], const LUnitOpts* opts) {
     fclose(inp);
     Score score = CalculateScore(n, suites);
     printf("%lf\n", score.score);
-    return;
+    return EXIT_SUCCESS;
   }
+  int ran = 0;
+  int passed = 0;
   for (int i = 0; i < n; ++i) {
-    TestSuiteProcess(suites[i], opts);
+    for (int j = 0; j < suites[i]->tests.size; ++j) {
+      Test* test = ListGet(&suites[i]->tests, j);
+      if (opts->run_test != NULL && strcmp(opts->run_test, test->name) != 0) continue;
+      RunTest(test, opts);
+      ++ran;
+      if (test->success) ++passed;
+    }
   }
   if (opts->run_test == NULL) {
-    Score score = CalculateScore(n, suites);
-    printf("%d / %d PASSED\n", score.num_passed, score.num_tests);
+    printf("%d / %d PASSED\n", passed, ran);
+  } else if (ran == 0) {
+    fprintf(stderr, "Unknown test '%s'. Use --list_tests to see available tests.\n", opts->run_test);
+    return EXIT_FAILURE;
   }
+  return passed == ran ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 Score CalculateScore(int n, TestSuite* suites[]) {

@@ -3,3 +3,4 @@ run_tests
 *.exe
 *_test
 *~
+.DS_Store
