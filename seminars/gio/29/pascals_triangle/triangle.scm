@@ -1,0 +1,5 @@
+(define (row index)
+  (if (= index 1)
+    '(1)
+    (let ((above (row (- index 1))))
+      (map + (cons 0 above) (append above '(0))))))
