@@ -78,3 +78,31 @@
         )
     )
 )
+
+(define (find-neighbors graph s visited)
+    (let loop
+        ((neighbors '()) (g graph))
+        (cond
+            ((null? g) neighbors)
+            ((and (not (member (cadr (car g)) visited)) (= s (car (car g)))) (loop (cons (cadr (car g)) neighbors) (cdr g)))
+            ((and (not (member (car (car g)) visited)) (= s (cadr (car g)))) (loop (cons (car (car g)) neighbors) (cdr g)))
+            (else (loop neighbors (cdr g)))
+        )
+    )
+)
+
+
+(define (dfs g s f visited)
+    (if (= s f)
+        #t
+        (if (member #t (map (lambda (n) (dfs g n f (cons n visited))) (find-neighbors g s visited)))
+            #t
+            #f
+        )
+    )
+)
+
+
+(define (isWay? graph start finish)
+    (dfs graph start finish (list start))
+)
